@@ -37,22 +37,22 @@
                     </th>
                 </tr>
                 @foreach ($applications as $application)
-                @if ($application->approval_status === '承認待ち')
+                @if ($application->status === 'pending')
                 <tr class="table__row">
                     <td class="table__description">
-                        <p class="table__description--item">{{ $application->approval_status }}</p>
+                        <p class="table__description--item">{{ $application->status === 'pending' ? '承認待ち' : '承認済み' }}</p>
                     </td>
                     <td class="table__description">
                         <p class="table__description--item">{{ $application->user->name }}</p>
                     </td>
                     <td class="table__description">
-                        <p class="table__description--item">{{ \Carbon\Carbon::parse($application->AttendanceRecord->date)->format('Y/m/d') }}</p>
+                        <p class="table__description--item">{{ \Carbon\Carbon::parse($application->attendance->work_date)->format('Y/m/d') }}</p>
                     </td>
                     <td class="table__description">
-                        <p class="table__description--item">{{ $application->comment }}</p>
+                        <p class="table__description--item">{{ $application->remarks }}</p>
                     </td>
                     <td class="table__description">
-                        <p class="table__description--item">{{ \Carbon\Carbon::parse($application->application_date)->format('Y/m/d') }}</p>
+                        <p class="table__description--item">{{ \Carbon\Carbon::parse($application->created_at)->format('Y/m/d') }}</p>
                     </td>
                     <td class="table__description">
                         <a class="table__item--detail-link" href="{{ url('/stamp_correction_request/approve/' . $application['id']) }}">詳細</a>
@@ -85,22 +85,22 @@
                     </th>
                 </tr>
                 @foreach ($applications as $application)
-                @if ($application->approval_status === '承認済み')
+                @if ($application->status === 'approved')
                 <tr class="table__row">
                     <td class="table__description">
-                        <p class="table__description--item">{{ $application->approval_status }}</p>
+                        <p class="table__description--item">{{ $application->status === 'pending' ? '承認待ち' : '承認済み' }}</p>
                     </td>
                     <td class="table__description">
                         <p class="table__description--item">{{ $application->user->name }}</p>
                     </td>
                     <td class="table__description">
-                        <p class="table__description--item">{{ \Carbon\Carbon::parse($application->AttendanceRecord->date)->format('Y/m/d') }}</p>
+                        <p class="table__description--item">{{ \Carbon\Carbon::parse($application->attendance->work_date)->format('Y/m/d') }}</p>
                     </td>
                     <td class="table__description">
-                        <p class="table__description--item">{{ $application->comment }}</p>
+                        <p class="table__description--item">{{ $application->remarks }}</p>
                     </td>
                     <td class="table__description">
-                        <p class="table__description--item">{{ \Carbon\Carbon::parse($application->application_date)->format('Y/m/d') }}</p>
+                        <p class="table__description--item">{{ \Carbon\Carbon::parse($application->created_at)->format('Y/m/d') }}</p>
                     </td>
                     <td class="table__description">
                         <a class="table__item--detail-link" href="{{ url('/stamp_correction_request/approve/' . $application['id']) }}">詳細</a>

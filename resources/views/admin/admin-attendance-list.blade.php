@@ -35,33 +35,67 @@
                 <p class="table__header--item">詳細</p>
             </th>
         </tr>
-        @foreach ($users as $user)
+
+    @foreach ($attendanceRecords as $attendance)
         @php
-            $attendance = $attendanceRecords->where('user_id', $user->id)->first();
+            $breakMinutes = $attendance->breaks->sum(function ($break) {
+                if (!$break->break_start || !$break->break_end) {
+                    return 0;
+                }
+
+                return (int) \Carbon\Carbon::parse($break->break_start)
+                    ->diffInMinutes(\Carbon\Carbon::parse($break->break_end));
+            });
+
+            $workMinutes = null;
+
+            if ($attendance->clock_in && $attendance->clock_out) {
+                $workMinutes = (int) \Carbon\Carbon::parse($attendance->clock_in)
+                    ->diffInMinutes(\Carbon\Carbon::parse($attendance->clock_out));
+
+                $workMinutes = max(0, $workMinutes - $breakMinutes);
+            }
+
+            $formattedBreak = sprintf(
+                '%d:%02d',
+                intdiv($breakMinutes, 60),
+                $breakMinutes % 60
+            );
+
+            $formattedWork = $workMinutes !== null
+                ? sprintf('%d:%02d', intdiv($workMinutes, 60), $workMinutes % 60)
+                : '';
         @endphp
-        @if ($attendance)
+
         <tr class="table__row">
             <td class="table__description">
-                <p class="table__description--item">{{ $user->name }}</p>
+                <p class="table__description--item">{{ $attendance->user->name }}</p>
             </td>
             <td class="table__description">
-                <p class="table__description--item">{{ $attendance->clock_in ? Carbon\Carbon::parse($attendance->clock_in)->format('H:i') : '' }}</p>
+                <p class="table__description--item">
+                    {{ $attendance->clock_in ? \Carbon\Carbon::parse($attendance->clock_in)->format('H:i') : '' }}
+                </p>
             </td>
             <td class="table__description">
-                <p class="table__description--item">{{ $attendance->clock_out ? Carbon\Carbon::parse($attendance->clock_out)->format('H:i') : '' }}</p>
+                <p class="table__description--item">
+                    {{ $attendance->clock_out ? \Carbon\Carbon::parse($attendance->clock_out)->format('H:i') : '' }}
+                </p>
             </td>
             <td class="table__description">
-                <p class="table__description--item">{{ $attendance->total_break_time ? Carbon\Carbon::parse($attendance->total_break_time)->format('G:i') : '' }}</p>
+                <p class="table__description--item">{{ $formattedBreak }}</p>
             </td>
             <td class="table__description">
-                <p class="table__description--item">{{ $attendance->total_time ? Carbon\Carbon::parse($attendance->total_time)->format('G:i') : '' }}</p>
+                <p class="table__description--item">{{ $formattedWork }}</p>
             </td>
             <td class="table__description">
-                <a class="table__item--detail-link" href="{{ url('/attendance/' . $attendance['id']) }}">詳細</a>
+                <a class="table__item--detail-link"
+                    href="{{ url('/admin/attendance/' . $attendance->id) }}">
+                    詳細
+                </a>
             </td>
         </tr>
-        @endif
-        @endforeach
+    @endforeach
+
     </table>
 </div>
 @endsection

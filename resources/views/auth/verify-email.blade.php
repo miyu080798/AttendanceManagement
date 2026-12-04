@@ -21,8 +21,10 @@
     </header>
     <main>
         <div class="verify__content">
-            @if (session('message'))
-                <div class="verify__flash">{{ session('message') }}</div>
+            @if (session('status') === 'verification-link-sent')
+                <div class="verify__flash">
+                    認証メールを再送しました。
+                </div>
             @endif
 
             <p class="verify__text">
@@ -37,6 +39,11 @@
             <form class="verify__resend" action="{{ route('verification.send') }}" method="post">
                 @csrf
                 <button class="verify__resend-button" type="submit">認証メールを再送する</button>
+            </form>
+
+            <form action="{{ route('logout') }}" method="POST">
+                @csrf
+                <button type="submit">ログアウト</button>
             </form>
         </div>
     </main>

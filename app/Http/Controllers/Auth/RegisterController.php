@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\RegisterRequest;
 use Illuminate\Contracts\Auth\StatefulGuard;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
+use Illuminate\Auth\Events\Registered;
 
 class RegisterController extends Controller
 {
@@ -16,6 +17,8 @@ class RegisterController extends Controller
     )
     {
         $user = $creator->create($request->validated());
+
+        event(new Registered($user));
 
         $guard->login($user);
 

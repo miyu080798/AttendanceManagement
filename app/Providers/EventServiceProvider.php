@@ -6,6 +6,8 @@ use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Auth\Events\Logout;
+use Illuminate\Support\Facades\Session;
 
 class EventServiceProvider extends ServiceProvider
 {
@@ -25,7 +27,13 @@ class EventServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Event::listen(Logout::class, function (Logout $event) {
+            if ($event->user && $event->user->admin_status) {
+                Session::put('logout_redirect', '/admin/login');
+            } else {
+                Session::put('logout_redirect', '/login');
+            }
+        });
     }
 
     /**
