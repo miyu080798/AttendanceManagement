@@ -85,6 +85,6 @@ class AdminApplicationController extends Controller
 
         return redirect()->route('admin.application.detail', $id)
             ->with('success', '修正申請を承認しました。');
-    }  
+    }
 
 }
