@@ -41,9 +41,15 @@ class AdminAttendanceController extends Controller
         $attendance = AttendanceRecord::with(['user', 'breaks'])
             ->findOrFail($id);
 
+        // 承認待ちの修正申請が存在するか確認
+        $pendingApplication = $attendance->applications()
+            ->where('status', 'pending')
+            ->exists();
+
         return view('admin.admin-detail', [
             'attendance' => $attendance,
             'user' => $attendance->user,
+            'pendingApplication' => $pendingApplication,
         ]);
     }
 

@@ -10,6 +10,7 @@
 @php
     $displayDate = $attendance->date;
     $breaks = $attendance->breaks;
+    $isEditable = !$pendingApplication;
 @endphp
 
 <div class="detail__content">
@@ -46,13 +47,17 @@
             <div class="form__group">
                 <label class="form__header">出勤・退勤</label>
                 <div class="form__input-group">
-                    <input class="form__input" type="time" name="clock_in"
-                        value="{{ old('clock_in', $attendance->clock_in ? \Carbon\Carbon::parse($attendance->clock_in)->format('H:i') : '') }}">
+                    <input class="form__input {{ !$isEditable ? 'readonly' : '' }}"
+                        type="time" name="clock_in"
+                        value="{{ old('clock_in', $attendance->clock_in ? \Carbon\Carbon::parse($attendance->clock_in)->format('H:i') : '') }}"
+                        @disabled(!$isEditable)>
 
                     <p>〜</p>
 
-                    <input class="form__input" type="time" name="clock_out"
-                        value="{{ old('clock_out', $attendance->clock_out ? \Carbon\Carbon::parse($attendance->clock_out)->format('H:i') : '') }}">
+                    <input class="form__input {{ !$isEditable ? 'readonly' : '' }}"
+                        type="time" name="clock_out"
+                        value="{{ old('clock_out', $attendance->clock_out ? \Carbon\Carbon::parse($attendance->clock_out)->format('H:i') : '') }}"
+                        @disabled(!$isEditable)>
                 </div>
             </div>
 
@@ -71,17 +76,19 @@
                     </label>
 
                     <div class="form__input-group">
-                        <input class="form__input"
+                        <input class="form__input {{ !$isEditable ? 'readonly' : '' }}"
                             type="time"
                             name="breaks[{{ $break->id }}][break_start]"
-                            value="{{ old('breaks.' . $break->id . '.break_start', $break->break_start ? \Carbon\Carbon::parse($break->break_start)->format('H:i') : '') }}">
+                            value="{{ old('breaks.' . $break->id . '.break_start', $break->break_start ? \Carbon\Carbon::parse($break->break_start)->format('H:i') : '') }}"
+                            @disabled(!$isEditable)>
 
                         <p>〜</p>
 
-                        <input class="form__input"
+                        <input class="form__input {{ !$isEditable ? 'readonly' : '' }}"
                             type="time"
                             name="breaks[{{ $break->id }}][break_end]"
-                            value="{{ old('breaks.' . $break->id . '.break_end', $break->break_end ? \Carbon\Carbon::parse($break->break_end)->format('H:i') : '') }}">
+                            value="{{ old('breaks.' . $break->id . '.break_end', $break->break_end ? \Carbon\Carbon::parse($break->break_end)->format('H:i') : '') }}"
+                            @disabled(!$isEditable)>
                     </div>
                 </div>
 
@@ -109,17 +116,19 @@
                 </label>
 
                 <div class="form__input-group">
-                    <input class="form__input"
+                    <input class="form__input {{ !$isEditable ? 'readonly' : '' }}"
                         type="time"
                         name="new_break[break_start]"
-                        value="{{ old('new_break.break_start') }}">
+                        value="{{ old('new_break.break_start') }}"
+                        @disabled(!$isEditable)>
 
                     <p>〜</p>
 
-                    <input class="form__input"
+                    <input class="form__input {{ !$isEditable ? 'readonly' : '' }}"
                         type="time"
                         name="new_break[break_end]"
-                        value="{{ old('new_break.break_end') }}">
+                        value="{{ old('new_break.break_end') }}"
+                        @disabled(!$isEditable)>
                 </div>
             </div>
 
@@ -134,8 +143,9 @@
             <div class="form__group">
                 <label class="form__header">備考</label>
                 <div class="form__input-group">
-                    <textarea class="form__textarea"
-                        name="remarks">{{ old('remarks', $attendance->comment) }}</textarea>
+                    <textarea class="form__textarea {{ !$isEditable ? 'readonly' : '' }}"
+                        name="remarks"
+                        @disabled(!$isEditable)>{{ old('remarks', $attendance->comment) }}</textarea>
                 </div>
             </div>
 
@@ -144,9 +154,17 @@
             @enderror
         </div>
 
-        <div class="form__button">
-            <button class="form__button--submit" type="submit">修正</button>
-        </div>
+        @if ($pendingApplication)
+            <div class="form__button">
+                <p class="readonly-message">
+                    承認待ちのため修正はできません。
+                </p>
+            </div>
+        @else
+            <div class="form__button">
+                <button class="form__button--submit" type="submit">修正</button>
+            </div>
+        @endif
     </form>
 </div>
 @endsection

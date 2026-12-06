@@ -4,6 +4,8 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
+use App\Models\AttendanceRecord;
+use Illuminate\Http\Exceptions\HttpResponseException;
 
 class AdminAttendanceUpdateRequest extends FormRequest
 {
@@ -12,8 +14,29 @@ class AdminAttendanceUpdateRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user() !== null
-            && (bool) $this->user()->admin_status;
+        // 管理者以外の修正を拒否
+        if (!$this->user() || !$this->user()->admin_status) {
+            return false;
+        }
+
+        // 修正対象の勤怠データを取得
+        $attendance = AttendanceRecord::findOrFail(
+            $this->route('id')
+        );
+
+        // 承認待ちの修正申請が存在するか確認
+        $hasPendingRequest = $attendance->applications()
+            ->where('status', 'pending')
+            ->exists();
+
+        if ($hasPendingRequest) {
+            throw new HttpResponseException(
+                redirect()->route('admin.attendance.detail', $attendance->id)
+                    ->with('error', '承認待ちのため修正はできません。')
+            );
+        }
+
+        return true;
     }
 
     /**
