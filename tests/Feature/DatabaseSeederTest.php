@@ -18,31 +18,29 @@ class DatabaseSeederTest extends TestCase
         $this->seed();
 
         // ユーザーの登録件数
-        $this->assertDatabaseCount('users', 6);
+        $this->assertDatabaseCount('users', 3);
         $this->assertSame(1, User::where('admin_status', true)->count());
-        $this->assertSame(5, User::where('admin_status', false)->count());
+        $this->assertSame(2, User::where('admin_status', false)->count());
 
         // 勤怠・休憩データの登録件数
-        $this->assertSame(100, AttendanceRecord::count());
-        $this->assertSame(100, AttendanceBreak::count());
+        $this->assertSame(132, AttendanceRecord::count());
+        $this->assertSame(132, AttendanceBreak::count());
 
-        // 管理者の登録内容
-        $admin = User::where('email', 'admin@example.com')->firstOrFail();
+        // 各ユーザーの登録内容
+        for ($i = 1; $i <= 3; $i++) {
+            $user = User::where(
+                'email',
+                'user' . $i . '@example.com'
+            )->firstOrFail();
 
-        $this->assertTrue($admin->admin_status);
-        $this->assertTrue($admin->hasVerifiedEmail());
-        $this->assertTrue(Hash::check('password123', $admin->password));
+            $this->assertSame($i === 3, $user->admin_status);
+            $this->assertTrue($user->hasVerifiedEmail());
+            $this->assertTrue(Hash::check('password', $user->password));
 
-        // 一般ユーザーの登録内容
-        $staff = User::where('email', 'user1@example.com')->firstOrFail();
-
-        $this->assertFalse($staff->admin_status);
-        $this->assertTrue($staff->hasVerifiedEmail());
-        $this->assertTrue(Hash::check('password123', $staff->password));
-
-        // 一般ユーザーごとに20件の勤怠があること
-        foreach (User::where('admin_status', false)->get() as $user) {
-            $this->assertSame(20, $user->attendanceRecords()->count());
+            $this->assertSame(
+                $i === 1 ? 92 : 20,
+                $user->attendanceRecords()->count()
+            );
         }
 
         // 当日の勤怠が登録されていないこと
@@ -50,5 +48,32 @@ class DatabaseSeederTest extends TestCase
             0,
             AttendanceRecord::whereDate('date', now()->toDateString())->count()
         );
+    }
+
+    public function test_seeded_user_report_matches_requirements(): void
+    {
+        $this->withoutVite();
+        $this->seed();
+
+        $user = User::where('email', 'user1@example.com')->firstOrFail();
+
+        $response = $this->actingAs($user)
+            ->get('/attendance/report');
+
+        $response->assertOk();
+
+        // 採点要件の基本サマリー
+        $response->assertViewHas('summary', [
+            'total_work_minutes' => 44640,
+            'total_overtime_minutes' => 600,
+            'avg_work_minutes' => 485,
+        ]);
+
+        // 採点要件の異常検知
+        $response->assertViewHas('anomalies', [
+            'late_count' => 2,
+            'early_leave_count' => 1,
+            'long_work_count' => 1,
+        ]);
     }
 }

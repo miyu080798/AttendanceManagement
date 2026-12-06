@@ -10,22 +10,12 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        // 管理者の登録
-        User::factory()->create([
-            'name' => '管理者',
-            'email' => 'admin@example.com',
-            'password' => Hash::make('password123'),
-            'admin_status' => true,
-            'email_verified_at' => now(),
-        ]);
-
-        // 一般ユーザーの登録
-        for ($i = 1; $i <= 5; $i++) {
+        for ($i = 1; $i <= 3; $i++) {
             User::factory()->create([
-                'name' => 'テストユーザー' . $i,
+                'name' => 'ユーザー' . $i,
                 'email' => 'user' . $i . '@example.com',
-                'password' => Hash::make('password123'),
-                'admin_status' => false,
+                'password' => Hash::make('password'),
+                'admin_status' => $i === 3,
                 'email_verified_at' => now(),
             ]);
         }
