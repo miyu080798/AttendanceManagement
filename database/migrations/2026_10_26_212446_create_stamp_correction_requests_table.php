@@ -21,8 +21,8 @@ return new class extends Migration
                 $foreignKey->cascadeOnDelete();
             }
             $table->time('requested_clock_in');
-            $table->time('requested_clock_out')->nullable();
-            $table->text('remarks');
+            $table->time('requested_clock_out');
+            $table->string('remarks', 255);
             $table->string('status')->default('pending');
             $table->timestamps();
         });

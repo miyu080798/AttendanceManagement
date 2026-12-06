@@ -25,7 +25,7 @@ return new class extends Migration
                 $breakForeignKey->cascadeOnDelete();
             }
             $table->time('requested_break_start');
-            $table->time('requested_break_end')->nullable();
+            $table->time('requested_break_end');
             $table->timestamps();
         });
     }
