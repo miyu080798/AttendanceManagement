@@ -7,7 +7,7 @@
 @section('content')
 
 @php
-    $displayDate = $attendance->work_date;
+    $displayDate = $attendance->date;
     $breaks = $attendance->breaks;
     $isEditable = !$pendingApplication;
 @endphp
@@ -166,7 +166,7 @@
                         name="remarks"
                         rows="3"
                         @disabled(!$isEditable)
-                    >{{ old('remarks', $attendance->remarks) }}</textarea>
+                    >{{ old('remarks', $attendance->comment) }}</textarea>
                 </div>
 
                 @error('remarks')

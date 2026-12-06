@@ -8,7 +8,7 @@
 @section('content')
 
 @php
-    $displayDate = $attendance->work_date;
+    $displayDate = $attendance->date;
     $breaks = $attendance->breaks;
 @endphp
 
@@ -135,7 +135,7 @@
                 <label class="form__header">備考</label>
                 <div class="form__input-group">
                     <textarea class="form__textarea"
-                        name="remarks">{{ old('remarks', $attendance->remarks) }}</textarea>
+                        name="remarks">{{ old('remarks', $attendance->comment) }}</textarea>
                 </div>
             </div>
 

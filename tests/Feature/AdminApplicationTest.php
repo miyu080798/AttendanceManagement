@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use App\Models\Attendance;
+use App\Models\AttendanceRecord;
 use App\Models\AttendanceBreak;
 use App\Models\StampCorrectionRequest;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -26,9 +26,9 @@ class AdminApplicationTest extends TestCase
         ]);
 
         // 元の勤怠データを作成
-        $attendance = Attendance::create([
+        $attendance = AttendanceRecord::create([
             'user_id' => $staff->id,
-            'work_date' => '2026-11-17',
+            'date' => '2026-11-17',
             'clock_in' => '09:00:00',
             'clock_out' => '18:00:00',
         ]);
@@ -74,11 +74,11 @@ class AdminApplicationTest extends TestCase
         );
 
         // 出勤・退勤時刻が更新されていること
-        $this->assertDatabaseHas('attendances', [
+        $this->assertDatabaseHas('attendance_records', [
             'id' => $attendance->id,
             'clock_in' => '09:15:00',
             'clock_out' => '18:30:00',
-            'remarks' => $correction->remarks,
+            'comment' => $correction->remarks,
         ]);
 
         // 既存休憩が更新されていること

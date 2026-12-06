@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Attendance;
+use App\Models\AttendanceRecord;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -18,13 +18,13 @@ class AttendanceReportController extends Controller
         $endMonth = $currentMonth->copy()->endOfMonth();
 
         // ② 過去6ヶ月分の勤怠データを取得
-        $attendances = Attendance::with('breaks')
+        $attendances = AttendanceRecord::with('breaks')
             ->where('user_id', $user->id)
-            ->whereBetween('work_date', [
+            ->whereBetween('date', [
                 $startMonth->toDateString(),
                 $endMonth->toDateString(),
             ])
-            ->orderBy('work_date')
+            ->orderBy('date')
             ->get();
 
         // ③ 集計用の初期値を設定
@@ -53,7 +53,7 @@ class AttendanceReportController extends Controller
         ];
 
         foreach ($attendances as $attendance) {
-            $month = Carbon::parse($attendance->work_date)
+            $month = Carbon::parse($attendance->date)
                 ->format('Y-m');
 
             $isCurrentMonth = $month === $currentMonth->format('Y-m');

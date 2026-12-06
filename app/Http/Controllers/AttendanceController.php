@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Attendance;
+use App\Models\AttendanceRecord;
 use App\Models\AttendanceBreak;
 use App\Models\StampCorrectionRequest;
 use Illuminate\Support\Facades\DB;
@@ -18,8 +18,8 @@ class AttendanceController extends Controller
 
         $today = now()->toDateString();
 
-        $attendance = Attendance::where('user_id', $user->id)
-            ->where('work_date', $today)
+        $attendance = AttendanceRecord::where('user_id', $user->id)
+            ->where('date', $today)
             ->first();
 
         if (!$attendance) {
@@ -58,14 +58,14 @@ class AttendanceController extends Controller
             $today = now()->toDateString();
             $now = now()->format('H:i:s');
 
-            $attendance = Attendance::where('user_id', $user->id)
-                ->where('work_date', $today)
+            $attendance = AttendanceRecord::where('user_id', $user->id)
+                ->where('date', $today)
                 ->first();
 
             if (!$attendance) {
-                Attendance::create([
+                AttendanceRecord::create([
                     'user_id' => $user->id,
-                    'work_date' => $today,
+                    'date' => $today,
                     'clock_in' => $now,
                 ]);
             }
@@ -76,8 +76,8 @@ class AttendanceController extends Controller
             $user = $request->user();
             $today = now()->toDateString();
 
-            $attendance = Attendance::where('user_id', $user->id)
-                ->where('work_date', $today)
+            $attendance = AttendanceRecord::where('user_id', $user->id)
+                ->where('date', $today)
                 ->first();
 
             if ($attendance && !$attendance->clock_out) {
@@ -99,8 +99,8 @@ class AttendanceController extends Controller
             $user = $request->user();
             $today = now()->toDateString();
 
-            $attendance = Attendance::where('user_id', $user->id)
-                ->where('work_date', $today)
+            $attendance = AttendanceRecord::where('user_id', $user->id)
+                ->where('date', $today)
                 ->first();
 
             if ($attendance && !$attendance->clock_out) {
@@ -121,8 +121,8 @@ class AttendanceController extends Controller
             $user = $request->user();
             $today = now()->toDateString();
 
-            $attendance = Attendance::where('user_id', $user->id)
-                ->where('work_date', $today)
+            $attendance = AttendanceRecord::where('user_id', $user->id)
+                ->where('date', $today)
                 ->first();
 
             if ($attendance && !$attendance->clock_out) {
@@ -160,11 +160,11 @@ class AttendanceController extends Controller
         $nextMonth = $date->copy()->addMonth()->format('Y-m');
 
         // 表示対象月の勤怠を取得
-        $attendances = Attendance::with('breaks')
+        $attendances = AttendanceRecord::with('breaks')
             ->where('user_id', $user->id)
-            ->whereYear('work_date', $date->year)
-            ->whereMonth('work_date', $date->month)
-            ->orderBy('work_date', 'asc')
+            ->whereYear('date', $date->year)
+            ->whereMonth('date', $date->month)
+            ->orderBy('date', 'asc')
             ->get();
 
         foreach ($attendances as $attendance) {
@@ -202,7 +202,7 @@ class AttendanceController extends Controller
 
         // 勤怠データを日付ごとに取得できるようにする
         $attendanceByDate = $attendances->keyBy(function ($attendance) {
-            return \Carbon\Carbon::parse($attendance->work_date)
+            return \Carbon\Carbon::parse($attendance->date)
                 ->format('Y-m-d');
         });
 
@@ -236,7 +236,7 @@ class AttendanceController extends Controller
         // 勤怠詳細画面の処理
         $user = auth()->user();
 
-        $attendance = Attendance::with('breaks')
+        $attendance = AttendanceRecord::with('breaks')
             ->where('id', $id)
             ->where('user_id', $user->id)
             ->firstOrFail();
@@ -256,7 +256,7 @@ class AttendanceController extends Controller
     public function storeCorrectionRequest(AttendanceCorrectionRequest $request, $id)
     {
         // 自分の勤怠データだけを対象にする
-        $attendance = Attendance::with('breaks')
+        $attendance = AttendanceRecord::with('breaks')
             ->where('user_id', $request->user()->id)
             ->findOrFail($id);
 
@@ -326,7 +326,7 @@ class AttendanceController extends Controller
                     ? '承認済み'
                     : '承認待ち',
                 'date' => \Carbon\Carbon::parse(
-                    $application->attendance->work_date
+                    $application->attendance->date
                 )->format('Y/m/d'),
                 'comment' => $application->remarks,
                 'application_date' => $application->created_at->format('Y/m/d'),

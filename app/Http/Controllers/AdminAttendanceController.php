@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Attendance;
+use App\Models\AttendanceRecord;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -23,8 +23,8 @@ class AdminAttendanceController extends Controller
             $request->input('date') ?? Carbon::today()->toDateString()
         );
 
-        $attendanceRecords = Attendance::with(['user', 'breaks'])
-            ->whereDate('work_date', $date->toDateString())
+        $attendanceRecords = AttendanceRecord::with(['user', 'breaks'])
+            ->whereDate('date', $date->toDateString())
             ->orderBy('clock_in')
             ->get();
 
@@ -38,7 +38,7 @@ class AdminAttendanceController extends Controller
 
     public function show($id)
     {
-        $attendance = Attendance::with(['user', 'breaks'])
+        $attendance = AttendanceRecord::with(['user', 'breaks'])
             ->findOrFail($id);
 
         return view('admin.admin-detail', [
@@ -50,7 +50,7 @@ class AdminAttendanceController extends Controller
     public function update(AdminAttendanceUpdateRequest $request, $id)
     {
         // 修正対象の勤怠データを取得
-        $attendance = Attendance::with('breaks')->findOrFail($id);
+        $attendance = AttendanceRecord::with('breaks')->findOrFail($id);
 
         // バリデーション済みのデータを取得
         $validated = $request->validated();
@@ -73,7 +73,7 @@ class AdminAttendanceController extends Controller
             $attendance->update([
                 'clock_in' => $validated['clock_in'],
                 'clock_out' => $validated['clock_out'],
-                'remarks' => $validated['remarks'],
+                'comment' => $validated['remarks'],
             ]);
 
             // 既存の休憩時間を更新
@@ -129,16 +129,16 @@ class AdminAttendanceController extends Controller
         )->startOfMonth();
 
         // 対象月の勤怠データを取得
-        $attendances = Attendance::with('breaks')
+        $attendances = AttendanceRecord::with('breaks')
             ->where('user_id', $user->id)
-            ->whereYear('work_date', $date->year)
-            ->whereMonth('work_date', $date->month)
-            ->orderBy('work_date')
+            ->whereYear('date', $date->year)
+            ->whereMonth('date', $date->month)
+            ->orderBy('date')
             ->get();
 
         // 勤怠データを日付ごとに取得できるようにする
         $attendanceByDate = $attendances->keyBy(function ($attendance) {
-            return Carbon::parse($attendance->work_date)->format('Y-m-d');
+            return Carbon::parse($attendance->date)->format('Y-m-d');
         });
 
         // 対象月の全日付分の表示用データを生成
@@ -228,11 +228,11 @@ class AdminAttendanceController extends Controller
 
         $date = Carbon::createFromFormat('!Y-m', $validated['year_month']);
 
-        $attendances = Attendance::with('breaks')
+        $attendances = AttendanceRecord::with('breaks')
             ->where('user_id', $user->id)
-            ->whereYear('work_date', $date->year)
-            ->whereMonth('work_date', $date->month)
-            ->orderBy('work_date')
+            ->whereYear('date', $date->year)
+            ->whereMonth('date', $date->month)
+            ->orderBy('date')
             ->get();
 
         $filename = 'attendance_' . $user->id . '_'
@@ -266,7 +266,7 @@ class AdminAttendanceController extends Controller
                 }
 
                 fputcsv($output, [
-                    Carbon::parse($attendance->work_date)->format('Y/m/d'),
+                    Carbon::parse($attendance->date)->format('Y/m/d'),
                     $attendance->clock_in
                         ? Carbon::parse($attendance->clock_in)->format('H:i') : '',
                     $attendance->clock_out

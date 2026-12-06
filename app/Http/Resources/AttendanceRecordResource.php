@@ -11,22 +11,22 @@ class AttendanceRecordResource extends JsonResource
     public function toArray(Request $request): array
     {
         // 詳細取得時のレスポンス
-        if ($this->resource->relationLoaded('correctionRequests')) {
+        if ($this->resource->relationLoaded('applications')) {
             return [
                 'id' => $this->id,
                 'user' => new UserResource(
                     $this->whenLoaded('user')
                 ),
-                'date' => $this->work_date,
+                'date' => $this->date,
                 'clock_in' => $this->clock_in,
                 'clock_out' => $this->clock_out,
                 'breaks' => AttendanceBreakResource::collection(
                     $this->whenLoaded('breaks')
                 ),
                 'applications' => ApplicationResource::collection(
-                    $this->whenLoaded('correctionRequests')
+                    $this->whenLoaded('applications')
                 ),
-                'comment' => $this->remarks,
+                'comment' => $this->comment,
             ];
         }
 
@@ -58,14 +58,14 @@ class AttendanceRecordResource extends JsonResource
                 'user',
                 fn () => $this->user->name
             ),
-            'date' => $this->work_date,
+            'date' => $this->date,
             'clock_in' => $this->clock_in,
             'clock_out' => $this->clock_out,
             'total_time' => $workMinutes !== null
                 ? $this->formatMinutes($workMinutes)
                 : null,
             'total_break_time' => $this->formatMinutes($breakMinutes),
-            'comment' => $this->remarks,
+            'comment' => $this->comment,
         ];
     }
 

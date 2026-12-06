@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\Attendance;
+use App\Models\AttendanceRecord;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -18,9 +18,9 @@ class AttendanceCascadeDeleteTest extends TestCase
         $user = User::factory()->create();
 
         // 検証用勤怠データの作成
-        $attendance = Attendance::create([
+        $attendance = AttendanceRecord::create([
             'user_id' => $user->id,
-            'work_date' => '2026-12-01',
+            'date' => '2026-12-01',
             'clock_in' => '09:00:00',
             'clock_out' => '18:00:00',
         ]);
@@ -32,7 +32,7 @@ class AttendanceCascadeDeleteTest extends TestCase
         ]);
 
         // 検証用修正申請の作成
-        $correction = $attendance->correctionRequests()->create([
+        $correction = $attendance->applications()->create([
             'user_id' => $user->id,
             'requested_clock_in' => '09:15:00',
             'requested_clock_out' => '18:30:00',
@@ -56,13 +56,13 @@ class AttendanceCascadeDeleteTest extends TestCase
 
         // 削除前のデータ件数確認
         $this->assertDatabaseCount('users', 1);
-        $this->assertDatabaseCount('attendances', 1);
+        $this->assertDatabaseCount('attendance_records', 1);
         $this->assertDatabaseCount('breaks', 1);
         $this->assertDatabaseCount('stamp_correction_requests', 1);
         $this->assertDatabaseCount('stamp_correction_request_breaks', 2);
 
         // 勤怠データの削除
-        DB::table('attendances')
+        DB::table('attendance_records')
             ->where('id', $attendance->id)
             ->delete();
 
@@ -72,7 +72,7 @@ class AttendanceCascadeDeleteTest extends TestCase
         ]);
 
         // 勤怠データが削除されたことを確認
-        $this->assertDatabaseMissing('attendances', [
+        $this->assertDatabaseMissing('attendance_records', [
             'id' => $attendance->id,
         ]);
 

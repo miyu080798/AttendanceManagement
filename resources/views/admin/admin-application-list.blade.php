@@ -46,7 +46,7 @@
                         <p class="table__description--item">{{ $application->user->name }}</p>
                     </td>
                     <td class="table__description">
-                        <p class="table__description--item">{{ \Carbon\Carbon::parse($application->attendance->work_date)->format('Y/m/d') }}</p>
+                        <p class="table__description--item">{{ \Carbon\Carbon::parse($application->attendance->date)->format('Y/m/d') }}</p>
                     </td>
                     <td class="table__description">
                         <p class="table__description--item">{{ $application->remarks }}</p>
@@ -94,7 +94,7 @@
                         <p class="table__description--item">{{ $application->user->name }}</p>
                     </td>
                     <td class="table__description">
-                        <p class="table__description--item">{{ \Carbon\Carbon::parse($application->attendance->work_date)->format('Y/m/d') }}</p>
+                        <p class="table__description--item">{{ \Carbon\Carbon::parse($application->attendance->date)->format('Y/m/d') }}</p>
                     </td>
                     <td class="table__description">
                         <p class="table__description--item">{{ $application->remarks }}</p>

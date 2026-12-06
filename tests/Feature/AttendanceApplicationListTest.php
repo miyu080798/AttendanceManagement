@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use App\Models\Attendance;
+use App\Models\AttendanceRecord;
 use App\Models\StampCorrectionRequest;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -41,9 +41,9 @@ class AttendanceApplicationListTest extends TestCase
             'admin_status' => false,
         ]);
 
-        $attendance = Attendance::create([
+        $attendance = AttendanceRecord::create([
             'user_id' => $staff->id,
-            'work_date' => '2026-11-17',
+            'date' => '2026-11-17',
             'clock_in' => '09:00:00',
             'clock_out' => '18:00:00',
         ]);
@@ -82,9 +82,9 @@ class AttendanceApplicationListTest extends TestCase
             'admin_status' => false,
         ]);
 
-        $attendance = Attendance::create([
+        $attendance = AttendanceRecord::create([
             'user_id' => $staff->id,
-            'work_date' => '2026-11-17',
+            'date' => '2026-11-17',
             'clock_in' => '09:30:00',
             'clock_out' => '18:30:00',
         ]);
@@ -128,17 +128,17 @@ class AttendanceApplicationListTest extends TestCase
         ]);
 
         // 自分の勤怠
-        $attendance = Attendance::create([
+        $attendance = AttendanceRecord::create([
             'user_id' => $staff->id,
-            'work_date' => '2026-11-17',
+            'date' => '2026-11-17',
             'clock_in' => '09:00:00',
             'clock_out' => '18:00:00',
         ]);
 
         // 他人の勤怠
-        $otherAttendance = Attendance::create([
+        $otherAttendance = AttendanceRecord::create([
             'user_id' => $otherStaff->id,
-            'work_date' => '2026-11-17',
+            'date' => '2026-11-17',
             'clock_in' => '09:00:00',
             'clock_out' => '18:00:00',
         ]);
@@ -187,17 +187,17 @@ class AttendanceApplicationListTest extends TestCase
         ]);
 
         // 承認待ち申請に対応する勤怠
-        $pendingAttendance = Attendance::create([
+        $pendingAttendance = AttendanceRecord::create([
             'user_id' => $staff->id,
-            'work_date' => '2026-11-17',
+            'date' => '2026-11-17',
             'clock_in' => '09:00:00',
             'clock_out' => '18:00:00',
         ]);
 
         // 承認済み申請に対応する勤怠
-        $approvedAttendance = Attendance::create([
+        $approvedAttendance = AttendanceRecord::create([
             'user_id' => $staff->id,
-            'work_date' => '2026-11-18',
+            'date' => '2026-11-18',
             'clock_in' => '09:30:00',
             'clock_out' => '18:30:00',
         ]);
@@ -259,17 +259,17 @@ class AttendanceApplicationListTest extends TestCase
         ]);
 
         // 承認待ち申請の勤怠
-        $pendingAttendance = Attendance::create([
+        $pendingAttendance = AttendanceRecord::create([
             'user_id' => $staff->id,
-            'work_date' => '2026-11-17',
+            'date' => '2026-11-17',
             'clock_in' => '09:00:00',
             'clock_out' => '18:00:00',
         ]);
 
         // 承認済み申請の勤怠
-        $approvedAttendance = Attendance::create([
+        $approvedAttendance = AttendanceRecord::create([
             'user_id' => $staff->id,
-            'work_date' => '2026-11-18',
+            'date' => '2026-11-18',
             'clock_in' => '09:30:00',
             'clock_out' => '18:30:00',
         ]);

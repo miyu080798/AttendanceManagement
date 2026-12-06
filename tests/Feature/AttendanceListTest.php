@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use App\Models\Attendance;
+use App\Models\AttendanceRecord;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 use App\Models\AttendanceBreak;
@@ -19,9 +19,9 @@ class AttendanceListTest extends TestCase
             'admin_status' => false,
         ]);
 
-        Attendance::create([
+        AttendanceRecord::create([
             'user_id' => $staff->id,
-            'work_date' => '2026-11-17',
+            'date' => '2026-11-17',
             'clock_in' => '09:00:00',
             'clock_out' => '18:00:00',
         ]);
@@ -47,9 +47,9 @@ class AttendanceListTest extends TestCase
             'admin_status' => false,
         ]);
 
-        Attendance::create([
+        AttendanceRecord::create([
             'user_id' => $otherStaff->id,
-            'work_date' => '2026-11-17',
+            'date' => '2026-11-17',
             'clock_in' => '09:00:00',
             'clock_out' => '18:00:00',
         ]);
@@ -69,9 +69,9 @@ class AttendanceListTest extends TestCase
             'admin_status' => false,
         ]);
 
-        $attendance = Attendance::create([
+        $attendance = AttendanceRecord::create([
             'user_id' => $staff->id,
-            'work_date' => '2026-11-17',
+            'date' => '2026-11-17',
             'clock_in' => '09:00:00',
             'clock_out' => '18:00:00',
         ]);
@@ -96,9 +96,9 @@ class AttendanceListTest extends TestCase
             'admin_status' => false,
         ]);
 
-        $attendance = Attendance::create([
+        $attendance = AttendanceRecord::create([
             'user_id' => $otherStaff->id,
-            'work_date' => '2026-11-17',
+            'date' => '2026-11-17',
             'clock_in' => '09:00:00',
             'clock_out' => '18:00:00',
         ]);
@@ -133,9 +133,9 @@ class AttendanceListTest extends TestCase
             'admin_status' => false,
         ]);
 
-        $attendance = Attendance::create([
+        $attendance = AttendanceRecord::create([
             'user_id' => $staff->id,
-            'work_date' => '2026-11-17',
+            'date' => '2026-11-17',
             'clock_in' => '09:00:00',
             'clock_out' => '18:00:00',
         ]);
@@ -173,9 +173,9 @@ class AttendanceListTest extends TestCase
             'admin_status' => false,
         ]);
 
-        $attendance = Attendance::create([
+        $attendance = AttendanceRecord::create([
             'user_id' => $staff->id,
-            'work_date' => '2026-11-17',
+            'date' => '2026-11-17',
             'clock_in' => '09:00:00',
             'clock_out' => '18:00:00',
         ]);
@@ -204,25 +204,25 @@ class AttendanceListTest extends TestCase
         ]);
 
         // 前月の勤怠
-        Attendance::create([
+        AttendanceRecord::create([
             'user_id' => $staff->id,
-            'work_date' => '2026-10-17',
+            'date' => '2026-10-17',
             'clock_in' => '09:00:00',
             'clock_out' => '18:00:00',
         ]);
 
         // 当月の勤怠
-        $currentAttendance = Attendance::create([
+        $currentAttendance = AttendanceRecord::create([
             'user_id' => $staff->id,
-            'work_date' => '2026-11-17',
+            'date' => '2026-11-17',
             'clock_in' => '09:00:00',
             'clock_out' => '18:00:00',
         ]);
 
         // 翌月の勤怠
-        Attendance::create([
+        AttendanceRecord::create([
             'user_id' => $staff->id,
-            'work_date' => '2026-12-17',
+            'date' => '2026-12-17',
             'clock_in' => '09:00:00',
             'clock_out' => '18:00:00',
         ]);
@@ -245,25 +245,25 @@ class AttendanceListTest extends TestCase
         ]);
 
         // 前月の勤怠
-        $previousAttendance = Attendance::create([
+        $previousAttendance = AttendanceRecord::create([
             'user_id' => $staff->id,
-            'work_date' => '2026-10-17',
+            'date' => '2026-10-17',
             'clock_in' => '09:00:00',
             'clock_out' => '18:00:00',
         ]);
 
         // 当月の勤怠
-        Attendance::create([
+        AttendanceRecord::create([
             'user_id' => $staff->id,
-            'work_date' => '2026-11-17',
+            'date' => '2026-11-17',
             'clock_in' => '09:00:00',
             'clock_out' => '18:00:00',
         ]);
 
         // 翌月の勤怠
-        $nextAttendance = Attendance::create([
+        $nextAttendance = AttendanceRecord::create([
             'user_id' => $staff->id,
-            'work_date' => '2026-12-17',
+            'date' => '2026-12-17',
             'clock_in' => '09:00:00',
             'clock_out' => '18:00:00',
         ]);
@@ -298,9 +298,9 @@ class AttendanceListTest extends TestCase
         ]);
 
         // 当月の勤怠
-        Attendance::create([
+        AttendanceRecord::create([
             'user_id' => $staff->id,
-            'work_date' => '2026-11-17',
+            'date' => '2026-11-17',
             'clock_in' => '09:00:00',
             'clock_out' => '18:00:00',
         ]);
@@ -354,9 +354,9 @@ class AttendanceListTest extends TestCase
         ]);
 
         // 11月17日の勤怠データのみ登録
-        $attendance = Attendance::create([
+        $attendance = AttendanceRecord::create([
             'user_id' => $staff->id,
-            'work_date' => '2026-11-17',
+            'date' => '2026-11-17',
             'clock_in' => '09:00:00',
             'clock_out' => '18:00:00',
         ]);

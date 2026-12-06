@@ -6,16 +6,16 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class Attendance extends Model
+class AttendanceRecord extends Model
 {
     use HasFactory;
 
     protected $fillable = [
         'user_id',
-        'work_date',
+        'date',
         'clock_in',
         'clock_out',
-        'remarks',
+        'comment',
     ];
 
     public function user()
@@ -25,11 +25,11 @@ class Attendance extends Model
 
     public function breaks()
     {
-        return $this->hasMany(AttendanceBreak::class);
+        return $this->hasMany(AttendanceBreak::class, 'attendance_id');
     }
 
-    public function correctionRequests(): HasMany
+    public function applications(): HasMany
     {
-        return $this->hasMany(StampCorrectionRequest::class);
+        return $this->hasMany(StampCorrectionRequest::class, 'attendance_id');
     }
 }

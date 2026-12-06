@@ -22,9 +22,9 @@
                 <label class="applied-form__header">日付</label>
                 <div class="applied-form__input-group">
                     <input class="applied-form__input" type="text"
-                        value="{{ \Carbon\Carbon::parse($application->attendance->work_date)->format('Y年') }}" readonly>
+                        value="{{ \Carbon\Carbon::parse($application->attendance->date)->format('Y年') }}" readonly>
                     <input class="applied-form__input"  type="text"
-                        value="{{ \Carbon\Carbon::parse($application->attendance->work_date)->format('n月j日') }}" readonly>
+                        value="{{ \Carbon\Carbon::parse($application->attendance->date)->format('n月j日') }}" readonly>
                 </div>
             </div>
             <div class="applied-form__group">

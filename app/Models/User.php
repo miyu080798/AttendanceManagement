@@ -44,8 +44,8 @@ class User extends Authenticatable implements MustVerifyEmail
         'admin_status' => 'boolean',
     ];
 
-    public function attendances()
+    public function attendanceRecords()
     {
-        return $this->hasMany(Attendance::class);
+        return $this->hasMany(AttendanceRecord::class);
     }
 }

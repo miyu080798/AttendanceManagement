@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\Attendance;
+use App\Models\AttendanceRecord;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -82,14 +82,14 @@ class ApplicationListAccessTest extends TestCase
         ]);
 
         foreach ($users as $user) {
-            $attendance = Attendance::create([
+            $attendance = AttendanceRecord::create([
                 'user_id' => $user->id,
-                'work_date' => '2026-12-01',
+                'date' => '2026-12-01',
                 'clock_in' => '09:00:00',
                 'clock_out' => '18:00:00',
             ]);
 
-            $attendance->correctionRequests()->create([
+            $attendance->applications()->create([
                 'user_id' => $user->id,
                 'requested_clock_in' => '09:15:00',
                 'requested_clock_out' => '18:30:00',

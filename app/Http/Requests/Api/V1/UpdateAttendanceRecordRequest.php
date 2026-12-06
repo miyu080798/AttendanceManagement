@@ -25,7 +25,7 @@ class UpdateAttendanceRecordRequest extends FormRequest
                 'sometimes',
                 'required',
                 'date_format:Y-m-d',
-                Rule::unique('attendances', 'work_date')
+                Rule::unique('attendance_records', 'date')
                     ->where('user_id', $attendance->user_id)
                     ->ignore($attendance->id),
             ],

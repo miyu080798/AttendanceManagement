@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\IndexAttendanceRecordRequest;
 use App\Http\Resources\AttendanceRecordResource;
-use App\Models\Attendance;
+use App\Models\AttendanceRecord;
 use Carbon\Carbon;
 use App\Http\Requests\Api\V1\StoreAttendanceRecordRequest;
 use App\Http\Requests\Api\V1\UpdateAttendanceRecordRequest;
@@ -16,7 +16,7 @@ class AttendanceRecordController extends Controller
     {
         $validated = $request->validated();
 
-        $attendances = Attendance::with(['user', 'breaks'])
+        $attendances = AttendanceRecord::with(['user', 'breaks'])
             ->when(
                 isset($validated['user_id']),
                 function ($query) use ($validated) {
@@ -26,7 +26,7 @@ class AttendanceRecordController extends Controller
             ->when(
                 $validated['date'] ?? null,
                 function ($query, $date) {
-                    $query->whereDate('work_date', $date);
+                    $query->whereDate('date', $date);
                 }
             )
             ->when(
@@ -34,13 +34,13 @@ class AttendanceRecordController extends Controller
                 function ($query, $month) {
                     $start = Carbon::createFromFormat('!Y-m', $month);
 
-                    $query->whereBetween('work_date', [
+                    $query->whereBetween('date', [
                         $start->toDateString(),
                         $start->copy()->endOfMonth()->toDateString(),
                     ]);
                 }
             )
-            ->latest('work_date')
+            ->latest('date')
             ->orderByDesc('id')
             ->paginate($validated['per_page'] ?? 20)
             ->withQueryString();
@@ -48,13 +48,9 @@ class AttendanceRecordController extends Controller
         return AttendanceRecordResource::collection($attendances);
     }
 
-    public function show(Attendance $attendanceRecord)
+    public function show(AttendanceRecord $attendanceRecord)
     {
-        $attendanceRecord->load([
-            'user',
-            'breaks',
-            'correctionRequests',
-        ]);
+        $attendanceRecord->load(['user', 'breaks', 'applications']);
 
         return new AttendanceRecordResource($attendanceRecord);
     }
@@ -63,51 +59,33 @@ class AttendanceRecordController extends Controller
     {
         $validated = $request->validated();
 
-        $attendance = $request->user()->attendances()->create([
-            'work_date' => $validated['date'],
-            'clock_in' => $validated['clock_in'],
-            'clock_out' => $validated['clock_out'] ?? null,
-            'remarks' => $validated['comment'] ?? null,
-        ]);
+        $attendanceRecord = $request->user()
+            ->attendanceRecords()
+            ->create($validated);
 
-        $attendance->load(['user', 'breaks']);
+        $attendanceRecord->load(['user', 'breaks']);
 
-        return (new AttendanceRecordResource($attendance))
+        return (new AttendanceRecordResource($attendanceRecord))
             ->response()
             ->setStatusCode(201);
     }
 
     public function update(
         UpdateAttendanceRecordRequest $request,
-        Attendance $attendanceRecord
+        AttendanceRecord $attendanceRecord
     ) {
         $this->authorize('update', $attendanceRecord);
 
         $validated = $request->validated();
 
-        $mapping = [
-            'date' => 'work_date',
-            'clock_in' => 'clock_in',
-            'clock_out' => 'clock_out',
-            'comment' => 'remarks',
-        ];
-
-        $attributes = [];
-
-        foreach ($mapping as $apiKey => $dbColumn) {
-            if (array_key_exists($apiKey, $validated)) {
-                $attributes[$dbColumn] = $validated[$apiKey];
-            }
-        }
-
-        $attendanceRecord->update($attributes);
+        $attendanceRecord->update($validated);
 
         $attendanceRecord->load(['user', 'breaks']);
 
         return new AttendanceRecordResource($attendanceRecord);
     }
 
-    public function destroy(Attendance $attendanceRecord)
+    public function destroy(AttendanceRecord $attendanceRecord)
     {
         $this->authorize('delete', $attendanceRecord);
 

@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use App\Models\Attendance;
+use App\Models\AttendanceRecord;
 use App\Models\AttendanceBreak;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -39,9 +39,9 @@ class AttendanceStampTest extends TestCase
 
         $response->assertRedirect('/attendance');
 
-        $this->assertDatabaseHas('attendances', [
+        $this->assertDatabaseHas('attendance_records', [
             'user_id' => $staff->id,
-            'work_date' => '2026-11-17',
+            'date' => '2026-11-17',
             'clock_in' => '09:00:00',
         ]);
     }
@@ -62,9 +62,9 @@ class AttendanceStampTest extends TestCase
             'action' => 'clock_in',
         ]);
 
-        $this->assertDatabaseCount('attendances', 1);
+        $this->assertDatabaseCount('attendance_records', 1);
 
-        $this->assertDatabaseHas('attendances', [
+        $this->assertDatabaseHas('attendance_records', [
             'user_id' => $staff->id,
             'clock_in' => '09:00:00',
         ]);
@@ -86,7 +86,7 @@ class AttendanceStampTest extends TestCase
             'action' => 'break_in',
         ]);
 
-        $attendance = Attendance::where('user_id', $staff->id)->firstOrFail();
+        $attendance = AttendanceRecord::where('user_id', $staff->id)->firstOrFail();
 
         $this->assertDatabaseHas('breaks', [
             'attendance_id' => $attendance->id,
@@ -144,7 +144,7 @@ class AttendanceStampTest extends TestCase
 
         $response->assertRedirect('/attendance');
 
-        $attendance = Attendance::where('user_id', $staff->id)->firstOrFail();
+        $attendance = AttendanceRecord::where('user_id', $staff->id)->firstOrFail();
 
         $this->assertDatabaseHas('breaks', [
             'attendance_id' => $attendance->id,
@@ -175,7 +175,7 @@ class AttendanceStampTest extends TestCase
         Carbon::setTestNow('2026-11-17 15:15:00');
         $this->post('/attendance', ['action' => 'break_out']);
 
-        $attendance = Attendance::where('user_id', $staff->id)->firstOrFail();
+        $attendance = AttendanceRecord::where('user_id', $staff->id)->firstOrFail();
 
         $this->assertDatabaseCount('breaks', 2);
 
@@ -204,7 +204,7 @@ class AttendanceStampTest extends TestCase
 
         $response->assertRedirect('/attendance');
 
-        $this->assertDatabaseHas('attendances', [
+        $this->assertDatabaseHas('attendance_records', [
             'user_id' => $staff->id,
             'clock_in' => '09:00:00',
             'clock_out' => '18:00:00',
@@ -227,7 +227,7 @@ class AttendanceStampTest extends TestCase
         Carbon::setTestNow('2026-11-17 19:00:00');
         $this->post('/attendance', ['action' => 'clock_out']);
 
-        $this->assertDatabaseHas('attendances', [
+        $this->assertDatabaseHas('attendance_records', [
             'user_id' => $staff->id,
             'clock_out' => '18:00:00',
         ]);
@@ -249,7 +249,7 @@ class AttendanceStampTest extends TestCase
         Carbon::setTestNow('2026-11-17 12:30:00');
         $this->post('/attendance', ['action' => 'clock_out']);
 
-        $this->assertDatabaseHas('attendances', [
+        $this->assertDatabaseHas('attendance_records', [
             'user_id' => $staff->id,
             'clock_out' => null,
         ]);
@@ -267,7 +267,7 @@ class AttendanceStampTest extends TestCase
 
         $response->assertRedirect('/attendance');
 
-        $this->assertDatabaseCount('attendances', 0);
+        $this->assertDatabaseCount('attendance_records', 0);
         $this->assertDatabaseCount('breaks', 0);
     }
 
@@ -289,7 +289,7 @@ class AttendanceStampTest extends TestCase
 
         $this->assertDatabaseCount('breaks', 0);
 
-        $this->assertDatabaseHas('attendances', [
+        $this->assertDatabaseHas('attendance_records', [
             'user_id' => $staff->id,
             'clock_out' => null,
         ]);
@@ -307,7 +307,7 @@ class AttendanceStampTest extends TestCase
 
         $response->assertRedirect('/attendance');
 
-        $this->assertDatabaseCount('attendances', 0);
+        $this->assertDatabaseCount('attendance_records', 0);
     }
 
     public function test_staff_cannot_start_break_after_clock_out(): void
@@ -334,7 +334,7 @@ class AttendanceStampTest extends TestCase
 
         $this->assertDatabaseCount('breaks', 0);
 
-        $this->assertDatabaseHas('attendances', [
+        $this->assertDatabaseHas('attendance_records', [
             'user_id' => $staff->id,
             'clock_out' => '18:00:00',
         ]);

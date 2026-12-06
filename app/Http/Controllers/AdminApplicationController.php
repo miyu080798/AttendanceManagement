@@ -53,7 +53,7 @@ class AdminApplicationController extends Controller
             $attendance->update([
                 'clock_in' => $application->requested_clock_in,
                 'clock_out' => $application->requested_clock_out,
-                'remarks' => $application->remarks,
+                'comment' => $application->remarks,
             ]);
 
             // 申請された休憩時刻を反映

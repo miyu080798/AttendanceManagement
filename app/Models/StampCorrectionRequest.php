@@ -22,7 +22,7 @@ class StampCorrectionRequest extends Model
 
     public function attendance(): BelongsTo
     {
-        return $this->belongsTo(Attendance::class);
+        return $this->belongsTo(AttendanceRecord::class, 'attendance_id');
     }
 
     public function user(): BelongsTo

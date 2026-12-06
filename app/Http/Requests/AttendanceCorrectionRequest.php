@@ -4,7 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
-use App\Models\Attendance;
+use App\Models\AttendanceRecord;
 use App\Models\StampCorrectionRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
 
@@ -16,7 +16,7 @@ class AttendanceCorrectionRequest extends FormRequest
     public function authorize(): bool
     {
         // 自分の勤怠データだけを対象にする
-        $attendance = Attendance::where('user_id', $this->user()->id)
+        $attendance = AttendanceRecord::where('user_id', $this->user()->id)
             ->findOrFail($this->route('id'));
 
         // 承認待ちの修正申請が存在するか確認
